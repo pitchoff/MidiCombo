@@ -331,6 +331,61 @@ std::vector<Style> makeStyles()
         styles.push_back(s);
     }
 
+    {
+        // Baroque gigue: a fast dance in 6/8 (two dotted-quarter beats) with
+        // the long-short lilt of a quarter and an eighth. "Running" fills
+        // the harpsichord with eighths, "Leaping" jumps the bass by octaves.
+        Style s;
+        s.name = "Gigue";
+        s.tempo = 112;
+        s.beatsPerBar = 2;
+        s.stepsPerBeat = 3;
+        s.bars = 2;
+        s.crashNote = 0;
+        s.bass = "R-5 R-5 8-5 3-A";
+        s.comp = "C-c C-c C-c C-c";
+        s.guitar = "1-4 6-4 1-4 6-4"; // lute
+        s.pianoProgram = 6;  // harpsichord
+        s.bassProgram = 42;  // cello
+        s.padProgram = 48;   // strings
+        s.bassVelocity = 86;
+        s.compVelocity = 70;
+        s.guitarProgram = 24;
+        s.guitarVelocity = 58;
+        s.variations = {
+            {"Running", {}, {}, "", "123 432 123 432", ""},
+            {"Leaping", {}, {}, "R-8 5-8 R-8 5-A", "", ""},
+        };
+        styles.push_back(s);
+    }
+    {
+        // Canon over a ground bass, as in Pachelbel's: the cello plays a
+        // half note per chord (two chords a bar), strings hold the chords.
+        // The variations speed up the harpsichord, like the canon's voices:
+        // "Eighths" and "Sixteenths" break the chords.
+        Style s;
+        s.name = "Canon";
+        s.tempo = 56;
+        s.stepsPerBeat = 4;
+        s.crashNote = 0;
+        s.bass = "R-------R-------";
+        s.comp = "C---c---C---c---";
+        s.guitar = "1-4-5-6-1-4-5-6-"; // lute
+        s.pianoProgram = 6;  // harpsichord
+        s.bassProgram = 42;  // cello
+        s.padProgram = 48;   // strings
+        s.padDefault = true;
+        s.bassVelocity = 80;
+        s.compVelocity = 62;
+        s.guitarProgram = 24;
+        s.guitarVelocity = 56;
+        s.variations = {
+            {"Eighths", {}, {}, "", "1-2-3-2-1-2-3-2-", ""},
+            {"Sixteenths", {}, {}, "", "1234432112344321", ""},
+        };
+        styles.push_back(s);
+    }
+
     for (auto &s : styles)
         s = normalizedStyle(s);
     return styles;

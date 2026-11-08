@@ -244,6 +244,21 @@ const std::vector<BuiltinSong> &builtinSongs()
          "| G | C  | G  | D7 | G  | C  | G D7 / | G |\n"
          "| G | D  | Em | A  | D  | Em | A7    | D |\n"
          "| G | C  | G  | D7 | G  | C  | G D7 / | G |\n"},
+        // Pachelbel's Canon in D: the eight-chord ground repeated, while the
+        // harpsichord gets faster through the style's variations.
+        {"Canon in D Major (Pachelbel)", "Canon", 56,
+         "[Main]\n"
+         "| D A | Bm F#m | G D | G A |\n"
+         "| D A | Bm F#m | G D | G A |\n"
+         "[Eighths]\n"
+         "| D A | Bm F#m | G D | G A |\n"
+         "| D A | Bm F#m | G D | G A |\n"
+         "[Sixteenths]\n"
+         "| D A | Bm F#m | G D | G A |\n"
+         "| D A | Bm F#m | G D | G A |\n"
+         "| D A | Bm F#m | G D | G A |\n"
+         "[Eighths]\n"
+         "| D A | Bm F#m | G D | G A |\n"},
     };
     return songs;
 }

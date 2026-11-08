@@ -62,8 +62,9 @@ program number counted from 0 (for drums, the drum kit number).
 ## Styles
 
 Pop Rock, Ballad, Swing Jazz, Bossa Nova, Funk, Waltz (3/4), Reggae,
-Shuffle Blues, and the baroque Minuet and Sarabande (both 3/4, harpsichord
-and cello, no drums). They are defined as step patterns in `src/Style.cpp`.
+Shuffle Blues, and the baroque Minuet (3/4), Sarabande (3/4), Gigue (6/8)
+and Canon, which play harpsichord, cello and lute without drums. They are
+defined as step patterns in `src/Style.cpp`.
 More styles come from style files or the style editor.
 
 ### Guitar

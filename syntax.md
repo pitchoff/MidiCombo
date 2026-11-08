@@ -567,7 +567,8 @@ the synthesizer and soundfont.
 
 `Pop Rock`, `Ballad`, `Swing Jazz`, `Bossa Nova`, `Funk`, `Waltz`, `Reggae`,
 `Shuffle Blues`, `Minuet` (variations `Moving`, `Lute`), `Sarabande`
-(variation `Double`).
+(variation `Double`), `Gigue` (variations `Running`, `Leaping`), `Canon`
+(variations `Eighths`, `Sixteenths`).
 
 Example style files in `examples/styles/` (installed to
 `/usr/share/midicombo/styles/`, see [5.6](#56-installed-files)):
