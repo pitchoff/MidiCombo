@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Jazz styles for MidiCombo. See country.xml for the pattern characters.
+     The built-in styles add Swing Jazz, Jazz Ballad, Jazz Waltz, Bebop,
+     Big Band Swing, Bossa Nova and Afro-Cuban 6/8. -->
+<midicombo-styles version="1">
+
+    <!-- Two-feel: the bass plays half notes under a swinging ride, as for the
+         head of a tune. "Four" goes into four for the solos. -->
+    <style name="Two-Feel Swing">
+        <meter beats="4" steps-per-beat="2" bars="2"/>
+        <tempo>150</tempo>
+        <swing amount="100" unit="8"/>
+        <crash drum="crash"/>
+        <drums>
+            <row drum="ride">     x.Xx x.Xx | x.Xx x.Xx</row>
+            <row drum="pedal-hat">..x. ..x. | ..x. ..x.</row>
+            <row drum="kick">     o... o... | o... o...</row>
+        </drums>
+        <fill>
+            <row drum="ride"> x.Xx x...</row>
+            <row drum="snare">..g. x.xX</row>
+            <row drum="kick"> o... ...X</row>
+        </fill>
+        <bass program="32" velocity="98">R--- 5--- | R--- 5-A-</bass>
+        <comp program="0" velocity="68"> ..c. .... | C-.. ..c.</comp>
+        <guitar program="26" velocity="56" voicing="full">d... d... | d... d...</guitar>
+        <pad program="48" enabled="false"/>
+
+        <variation name="Four">
+            <drums>
+                <row drum="ride">     x.Xx x.Xx | x.Xx x.Xx</row>
+                <row drum="pedal-hat">..x. ..x. | ..x. ..x.</row>
+                <row drum="snare">    .... ..g. | .g.. ....</row>
+                <row drum="kick">     g.g. g.g. | g.g. g.g.</row>
+            </drums>
+            <bass>R-3- 5-A- | R-5- 8-A-</bass>
+            <comp>c..C ...c | ..C. .c..</comp>
+            <guitar>d.d. d.d. | d.d. d.d.</guitar>
+        </variation>
+    </style>
+
+    <!-- Mambo over a 2-3 son clave: cowbell on the beats, conga tumbao, the
+         bass anticipates beats three and one, the piano plays a montuno. -->
+    <style name="Mambo">
+        <meter beats="4" steps-per-beat="2" bars="2"/>
+        <tempo>180</tempo>
+        <crash drum="none"/>
+        <drums>
+            <row drum="claves">    ..x. x... | x..x ..x.</row>
+            <row drum="cowbell">   X.x. X.x. | X.x. X.x.</row>
+            <row drum="high-conga">..x. .... | ..x. ....</row>
+            <row drum="low-conga"> .... ..xx | .... ..xx</row>
+            <row drum="kick">      ...x .... | ...x ....</row>
+        </drums>
+        <fill>
+            <row drum="high-timbale">..xx xx..</row>
+            <row drum="low-timbale"> .... ..xX</row>
+            <row drum="kick">        X... ...X</row>
+        </fill>
+        <bass program="32" velocity="100">...5 --R- | ...5 --A-</bass>
+        <comp program="0" velocity="74"> C.cC .cC. | .C.c C.c.</comp>
+        <guitar program="26" velocity="58" voicing="high">d..d ..d. | .d.. d...</guitar>
+        <pad program="61" enabled="false"/>
+
+        <!-- The mambo section: bell on the ride, the piano breaks the chords. -->
+        <variation name="Mambo Section">
+            <drums>
+                <row drum="claves">    ..x. x... | x..x ..x.</row>
+                <row drum="ride-bell"> X.xx X.xx | X.xx X.xx</row>
+                <row drum="high-conga">..x. .... | ..x. ....</row>
+                <row drum="low-conga"> .... ..xx | .... ..xx</row>
+                <row drum="kick">      ...x .... | ...x ...X</row>
+            </drums>
+            <comp>1.3. 5.31 | .5.3 1.3.</comp>
+        </variation>
+    </style>
+
+    <!-- Samba jazz: a faster, busier bossa with a surdo kick, sixteenth
+         hi-hats and a syncopated side stick under jazz piano comping. -->
+    <style name="Samba Jazz">
+        <meter beats="4" steps-per-beat="4" bars="2"/>
+        <tempo>120</tempo>
+        <crash drum="none"/>
+        <drums>
+            <row drum="closed-hat">xoxo xoxo xoxo xoxo | xoxo xoxo xoxo xoxo</row>
+            <row drum="side-stick">x..x ..x. .x.. x.x. | ..x. .x.. x..x ..x.</row>
+            <row drum="kick">      o..x X... o..x X... | o..x X... o..x X...</row>
+        </drums>
+        <fill>
+            <row drum="closed-hat">xoxo xoxo .... ....</row>
+            <row drum="snare">     ...g ..g. xxxx xXxX</row>
+            <row drum="kick">      o..x X... o..x X...</row>
+        </fill>
+        <bass program="32" velocity="100">R--5 5--- R--5 5--- | R--5 5--- R--5 5-A-</bass>
+        <comp program="0" velocity="70"> .... ..c. ..C. .... | .c.. ..C. .... c...</comp>
+        <guitar program="24" velocity="72" voicing="full">d..d ..d. .d.. d.d. | .d.. d..d ..d. .d..</guitar>
+        <pad program="48" enabled="false"/>
+
+        <!-- Ride instead of hi-hat, busier side stick and piano. -->
+        <variation name="Batida">
+            <drums>
+                <row drum="ride">      x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.</row>
+                <row drum="side-stick">x..x ..x. .x.x .x.. | x..x ..x. .x.. x.x.</row>
+                <row drum="kick">      o..x X... o..x X... | o..x X... o..x X...</row>
+            </drums>
+            <comp>.C.. C..c ..C. .c.. | .C.. C..c ..C. ..c.</comp>
+        </variation>
+    </style>
+
+    <!-- Jazz funk / boogaloo: straight sixteenths with a lazy swing, a
+         backbeat, a bass riff and a Hammond organ comping. -->
+    <style name="Jazz Funk">
+        <meter beats="4" steps-per-beat="4" bars="2"/>
+        <tempo>104</tempo>
+        <swing amount="30" unit="16"/>
+        <crash drum="crash"/>
+        <drums>
+            <row drum="closed-hat">x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.</row>
+            <row drum="snare">     .... X... .... X..g | .... X... ..g. X...</row>
+            <row drum="kick">      X..x ..x. ..X. .... | X..x ..x. .... .x..</row>
+        </drums>
+        <fill>
+            <row drum="closed-hat">x.x. x.x. .... ....</row>
+            <row drum="snare">     .... X..g xgxg XxXx</row>
+            <row drum="kick">      X..x ..x. .... ....</row>
+        </fill>
+        <bass program="33" velocity="104">R--. .R.. 5-7- 8.A. | R--. .R.. 5-7- 8.A.</bass>
+        <comp program="16" velocity="72">..C. ...c .C.. ..C. | ..C. ...c .C.. C...</comp>
+        <guitar program="27" velocity="70" voicing="high">.x.. .xX. .x.. ..x. | .x.. .xX. .x.. ..x.</guitar>
+        <pad program="16" enabled="false"/>
+
+        <!-- Boogaloo: open hi-hat on the and of four, a busier riff. -->
+        <variation name="Boogaloo">
+            <drums>
+                <row drum="closed-hat">x.x. x.x. x.x. x... | x.x. x.x. x.x. x...</row>
+                <row drum="open-hat">  .... .... .... ..x. | .... .... .... ..x.</row>
+                <row drum="snare">     .... X... .... X... | .... X... .... X..g</row>
+                <row drum="kick">      X... ..X. X... .... | X... ..X. X.x. ....</row>
+            </drums>
+            <bass>R..R ..8. 7.5. 3.5A | R..R ..8. 7.5. 3.5A</bass>
+            <comp>C... ..c. C..c ..c. | C... ..c. C..c ..C.</comp>
+        </variation>
+    </style>
+
+    <!-- Soul jazz organ trio in a shuffle: the organ also plays the bass,
+         the guitar scratches the upbeats. -->
+    <style name="Soul Jazz">
+        <meter beats="4" steps-per-beat="3" bars="2"/>
+        <tempo>116</tempo>
+        <crash drum="crash"/>
+        <drums>
+            <row drum="closed-hat">x.x X.x x.x X.x | x.x X.x x.x X.x</row>
+            <row drum="snare">     ... X.. ... X.g | ... X.. ..g X..</row>
+            <row drum="kick">      X.. ..x X.. ... | X.. ..x X.. ..x</row>
+        </drums>
+        <fill>
+            <row drum="closed-hat">x.x X.x ... ...</row>
+            <row drum="snare">     ... X.. x.x XxX</row>
+            <row drum="kick">      X.. ... X.. ...</row>
+        </fill>
+        <bass program="16" velocity="100">R-8 5-. 6-. 7-A | R-8 5-. 6-. 5-A</bass>
+        <comp program="16" velocity="70"> C-- ..c ... .cC | C-- ..c ... .c.</comp>
+        <guitar program="27" velocity="66" voicing="high">..x ..x ..x ..x | ..x ..x ..x ..x</guitar>
+        <pad program="17" enabled="false"/>
+
+        <!-- Ride and a walking shuffle bass, the organ stabs the upbeats. -->
+        <variation name="Groove">
+            <drums>
+                <row drum="ride"> x.x X.x x.x X.x | x.x X.x x.x X.x</row>
+                <row drum="snare">... X.. ... X.. | ... X.. ... X.g</row>
+                <row drum="kick"> X.. ... X.. ... | X.. ... X.. ...</row>
+            </drums>
+            <bass>R-3 5-6 7-6 5-3 | R-3 5-6 7-6 5-A</bass>
+            <comp>..C ..c ..C ..c | ..C ..c ..C ..c</comp>
+        </variation>
+    </style>
+
+</midicombo-styles>

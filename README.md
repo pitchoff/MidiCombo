@@ -62,7 +62,8 @@ program number counted from 0 (for drums, the drum kit number).
 ## Styles
 
 Pop Rock, Ballad, Swing Jazz, Bossa Nova, Funk, Waltz (3/4), Reggae,
-Shuffle Blues, and the baroque Minuet (3/4), Sarabande (3/4), Gigue (6/8)
+Shuffle Blues, the jazz styles Jazz Ballad (brushes), Jazz Waltz (3/4),
+Bebop, Big Band Swing and Afro-Cuban 6/8, and the baroque Minuet (3/4), Sarabande (3/4), Gigue (6/8)
 and Canon, which play harpsichord, cello and lute without drums. They are
 defined as step patterns in `src/Style.cpp`.
 More styles come from style files or the style editor.
@@ -211,7 +212,8 @@ name as an existing one replaces it, so built-in styles can be overridden.
 `examples/styles/` contains Country Two-Step, Country Train Beat, Cha-Cha,
 Samba, 12/8 Slow Blues, 6/8 Folk, Disco, Blues Rock, Hard Rock, Glam Metal,
 Sleaze Rock, Heavy Metal, Heavy Metal (Double Bass), Symphonic Rock, Grunge,
-and the Jamaican styles Mento, Ska, Rocksteady and Rockers (installed to
+the Jamaican styles Mento, Ska, Rocksteady and Rockers, and the jazz styles
+Two-Feel Swing, Mambo, Samba Jazz, Jazz Funk and Soul Jazz (installed to
 `share/midicombo/styles`).
 
 ```xml

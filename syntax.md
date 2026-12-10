@@ -566,7 +566,9 @@ the synthesizer and soundfont.
 ### 5.4 Built-in styles
 
 `Pop Rock`, `Ballad`, `Swing Jazz`, `Bossa Nova`, `Funk`, `Waltz`, `Reggae`,
-`Shuffle Blues`, `Minuet` (variations `Moving`, `Lute`), `Sarabande`
+`Shuffle Blues`, `Jazz Ballad` (variation `In Four`), `Jazz Waltz`
+(variation `Walking`), `Bebop` (variation `Bombs`), `Big Band Swing`
+(variation `Shout`), `Afro-Cuban 6/8` (variation `Ride Bell`), `Minuet` (variations `Moving`, `Lute`), `Sarabande`
 (variation `Double`), `Gigue` (variations `Running`, `Leaping`), `Canon`
 (variations `Eighths`, `Sixteenths`).
 
@@ -574,7 +576,7 @@ Example style files in `examples/styles/` (installed to
 `/usr/share/midicombo/styles/`, see [5.6](#56-installed-files)):
 `country.xml`, `latin.xml`, `blues-and-folk.xml`, `blues-rock.xml`,
 `disco.xml`, `glam-and-sleaze.xml`, `grunge.xml`, `hard-rock.xml`,
-`heavy-metal.xml`, `jamaican.xml`, `symphonic-rock.xml`.
+`heavy-metal.xml`, `jamaican.xml`, `jazz.xml`, `symphonic-rock.xml`.
 
 ### 5.5 MIDI channels
 

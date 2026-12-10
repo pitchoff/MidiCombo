@@ -11,7 +11,8 @@ namespace {
 enum Drum {
     Kick = 36, SideStick = 37, Snare = 38, FloorTom = 41, ClosedHat = 42,
     LowTom = 45, PedalHat = 44, OpenHat = 46, MidTom = 47, HighTom = 50,
-    Crash = 49, Ride = 51, Shaker = 70,
+    Crash = 49, Ride = 51, RideBell = 53, Cowbell = 56, HighConga = 63, LowConga = 64,
+    Shaker = 70,
 };
 
 // Patterns may contain whitespace and '|' for readability.
@@ -275,6 +276,211 @@ std::vector<Style> makeStyles()
         s.guitarVoicing = GuitarVoicing::Power;
         s.guitarProgram = 29; // overdriven guitar
         s.guitarVelocity = 82;
+        styles.push_back(s);
+    }
+    {
+        // Slow swing ballad with brushes: soft swishes on the snare, a pat
+        // on two and four, the bass in half notes and sparse piano chords.
+        // "In Four" walks the bass and moves the brushes onto the ride.
+        Style s;
+        s.name = "Jazz Ballad";
+        s.tempo = 66;
+        s.bars = 2;
+        s.swing = 1.0;
+        s.crashNote = 0;
+        s.drums = {
+            {Snare,    "g.og g.og | g.og g.og"},
+            {PedalHat, "..x. ..x. | ..x. ..x."},
+            {Kick,     "o... .... | o... ...."},
+        };
+        s.fill = {
+            {Snare,    "g.og gogx"},
+            {PedalHat, "..x. ...."},
+            {Kick,     "o... ...o"},
+        };
+        s.bass = "R--- 5--- | R--- 5-A-";
+        s.comp = "C--- ---- | ..c- ----";
+        s.guitar = "d--- ---- | .... d---";
+        s.pianoProgram = 0;
+        s.bassProgram = 32;  // acoustic bass
+        s.padProgram = 48;
+        s.bassVelocity = 92;
+        s.compVelocity = 64;
+        s.guitarProgram = 26; // jazz guitar
+        s.guitarVelocity = 52;
+        s.variations = {{"In Four",
+            {
+                {Ride,     "o.xo o.xo | o.xo o.xo"},
+                {Snare,    "g... g... | g... g..g"},
+                {PedalHat, "..x. ..x. | ..x. ..x."},
+                {Kick,     "g... .... | g... ...."},
+            },
+            {}, "R-3- 5-A- | R-5- 8-A-", "C-.. ..c- | ..C- ....", ""}};
+        styles.push_back(s);
+    }
+    {
+        // Swung 3/4: the ride plays "ding, ding-a-ding", the hi-hat closes
+        // on two and three, the bass holds a dotted half. "Walking" walks
+        // in three and lets the snare comp along.
+        Style s;
+        s.name = "Jazz Waltz";
+        s.tempo = 150;
+        s.beatsPerBar = 3;
+        s.bars = 2;
+        s.swing = 1.0;
+        s.drums = {
+            {Ride,     "x.Xx x. | x.Xx xx"},
+            {PedalHat, "..x. x. | ..x. x."},
+            {Kick,     "o..... | o....."},
+        };
+        s.fill = {
+            {Ride,  "x.Xx .."},
+            {Snare, "...g xX"},
+            {Kick,  "o....."},
+        };
+        s.bass = "R----- | 5---A-";
+        s.comp = "..C..c | C-...c";
+        s.guitar = "..d.d. | ..d.d.";
+        s.pianoProgram = 0;
+        s.bassProgram = 32;
+        s.padProgram = 48;
+        s.bassVelocity = 96;
+        s.compVelocity = 68;
+        s.guitarProgram = 26;
+        s.guitarVelocity = 56;
+        s.variations = {{"Walking",
+            {
+                {Ride,     "x.Xx x. | x.Xx xx"},
+                {PedalHat, "..x. x. | ..x. x."},
+                {Snare,    "....g. | ..g..g"},
+                {Kick,     "o..... | o....."},
+            },
+            {}, "R-3-5- | 8-5-A-", "C-..c. | ..C-..", ""}};
+        styles.push_back(s);
+    }
+    {
+        // Fast bebop: a flatter swing, walking quarters with approach notes,
+        // short piano stabs on the off-beats and an occasional kick "bomb".
+        // "Bombs" lets the drummer comp harder on snare and kick.
+        Style s;
+        s.name = "Bebop";
+        s.tempo = 240;
+        s.bars = 2;
+        s.swing = 0.7;
+        s.drums = {
+            {Ride,     "x.Xx x.Xx | x.Xx x.Xx"},
+            {PedalHat, "..x. ..x. | ..x. ..x."},
+            {Snare,    "...g .... | .g.. ..x."},
+            {Kick,     ".... .... | ...X ...."},
+        };
+        s.fill = {
+            {Ride,     "x.Xx ...."},
+            {Snare,    "x.xx .x.X"},
+            {Kick,     "...x ...X"},
+        };
+        s.bass = "R-3- 5-A- | 8-7- 5-A-";
+        s.comp = ".c.. ...C | ..c. .C..";
+        s.guitar = "...d .... | .d.. ....";
+        s.pianoProgram = 0;
+        s.bassProgram = 32;
+        s.padProgram = 49;
+        s.bassVelocity = 100;
+        s.compVelocity = 70;
+        s.guitarProgram = 26;
+        s.guitarVelocity = 56;
+        s.variations = {{"Bombs",
+            {
+                {Ride,     "x.Xx x.Xx | x.Xx x.Xx"},
+                {PedalHat, "..x. ..x. | ..x. ..x."},
+                {Snare,    "..g. .x.g | .g.. x..X"},
+                {Kick,     "...x .... | .x.. ...X"},
+            },
+            {}, "", "c..C ..c. | .C.. c..C", ""}};
+        styles.push_back(s);
+    }
+    {
+        // Big band swing: feathered kick on every beat, the guitar chops
+        // quarter notes, the piano drops a few high "plinks". The pad is a
+        // brass section to switch on for the shout chorus; "Shout" hits the
+        // accents with the whole band.
+        Style s;
+        s.name = "Big Band Swing";
+        s.tempo = 160;
+        s.bars = 2;
+        s.swing = 1.0;
+        s.drums = {
+            {Ride,     "x.Xx x.Xx | x.Xx x.Xx"},
+            {PedalHat, "..x. ..x. | ..x. ..x."},
+            {Kick,     "g.g. g.g. | g.g. g.g."},
+            {Snare,    ".... .... | .... ...g"},
+        };
+        s.fill = {
+            {Ride,  "x.Xx ...."},
+            {Snare, "..x. x.xX"},
+            {Kick,  "g.g. ...X"},
+        };
+        s.bass = "R-3- 5-6- | 8-6- 5-A-";
+        s.comp = ".... ...c | .... .c..";
+        s.guitar = "d.D. d.D. | d.D. d.D.";
+        s.pianoProgram = 0;
+        s.bassProgram = 32;
+        s.padProgram = 61;   // brass section
+        s.bassVelocity = 100;
+        s.compVelocity = 66;
+        s.guitarProgram = 25; // acoustic rhythm guitar
+        s.guitarVelocity = 68;
+        s.variations = {{"Shout",
+            {
+                {Ride,     "X.Xx X.Xx | X.Xx X.Xx"},
+                {PedalHat, "..x. ..x. | ..x. ..x."},
+                {Kick,     "g.gX g.g. | gX.. g..X"},
+                {Snare,    "...X ..x. | .X.. ...X"},
+            },
+            {}, "", "C... ..C. | .C.. ...C", ""}};
+        styles.push_back(s);
+    }
+    {
+        // Afro-Cuban 6/8 (bembé), counted in four dotted quarters: the bell
+        // plays the standard 12/8 pattern over congas and shaker, the bass
+        // and piano answer each other. "Ride Bell" moves the bell pattern
+        // onto the ride cymbal, as a jazz drummer would.
+        Style s;
+        s.name = "Afro-Cuban 6/8";
+        s.tempo = 104;
+        s.stepsPerBeat = 3;
+        s.crashNote = 0;
+        s.drums = {
+            {Cowbell,   "X.x .xx .x. x.x"},
+            {Shaker,    "xox xox xox xox"},
+            {HighConga, "..x ..x ..x ..."},
+            {LowConga,  "... ... ... .xx"},
+            {Kick,      "X.. ... X.. ..."},
+        };
+        s.fill = {
+            {Cowbell,   "X.x .xx ... ..."},
+            {HighConga, "... ... x.x x.."},
+            {LowConga,  "... ... .x. .xX"},
+            {Kick,      "X.. ... X.. ..X"},
+        };
+        s.bass = "R-. ..5 8-. .5A";
+        s.comp = "C.c .C. c.C .c.";
+        s.guitar = "d.. .d. d.. .d.";
+        s.pianoProgram = 0;
+        s.bassProgram = 32;
+        s.padProgram = 48;
+        s.bassVelocity = 98;
+        s.compVelocity = 70;
+        s.guitarProgram = 26;
+        s.guitarVelocity = 58;
+        s.variations = {{"Ride Bell",
+            {
+                {RideBell,  "X.x .xx .x. x.x"},
+                {Shaker,    "xox xox xox xox"},
+                {HighConga, "..x ..x ..x ..."},
+                {LowConga,  "... ... ... .xx"},
+                {Kick,      "X.. ... X.. ..."},
+            },
+            {}, "R-- 5-- 8-- 5-A", "1.3 5.3 1.3 5.3", ""}};
         styles.push_back(s);
     }
     {

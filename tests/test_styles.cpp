@@ -66,6 +66,9 @@ int main()
     }
     check(names.count("6/8 Folk") && names.count("Samba") && names.count("Disco"), "expected example styles");
     check(names.count("Hard Rock") && names.count("Heavy Metal") && names.count("Symphonic Rock"), "rock example styles");
+    check(names.count("Two-Feel Swing") && names.count("Mambo") && names.count("Samba Jazz")
+              && names.count("Jazz Funk") && names.count("Soul Jazz"),
+          "jazz example styles");
 
     // Values are read correctly.
     QTemporaryDir dir;
