@@ -16,9 +16,32 @@ std::optional<Chord> ChordDetector::detect(const std::vector<int> &midiNotes) co
         mask |= 1u << (n % 12);
         lowest = std::min(lowest, n);
     }
-    if (std::bitset<12>(mask).count() < 2)
-        return std::nullopt;
     const int bassPc = lowest % 12;
+    const int count = static_cast<int>(std::bitset<12>(mask).count());
+
+    // One note: a major chord on it.
+    if (count == 1) {
+        Chord c;
+        c.root = bassPc;
+        return c;
+    }
+    // Two notes: a power chord. A fourth is an inverted fifth (G+C = C5/G),
+    // otherwise the lowest note is the root.
+    if (count == 2) {
+        int other = bassPc;
+        for (int pc = 0; pc < 12; ++pc)
+            if (pc != bassPc && (mask & (1u << pc)))
+                other = pc;
+        Chord c;
+        c.quality = Quality::Power;
+        if ((other - bassPc + 12) % 12 == 5) {
+            c.root = other;
+            c.bass = bassPc;
+        } else {
+            c.root = bassPc;
+        }
+        return c;
+    }
 
     double bestScore = -1e9;
     Chord best;

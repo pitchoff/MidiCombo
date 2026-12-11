@@ -523,6 +523,9 @@ void BandEngine::voiceGuitar()
                 middle = iv;
         m_tGuitarVoicing = {root, root + ch.fifth(), root + middle, root + 12 + ch.third(), root + 12 + ch.fifth(),
                             root + 24};
+        // Without a third (power chords) the third and fifth strings would match.
+        m_tGuitarVoicing.erase(std::unique(m_tGuitarVoicing.begin(), m_tGuitarVoicing.end()),
+                               m_tGuitarVoicing.end());
         break;
     }
     }

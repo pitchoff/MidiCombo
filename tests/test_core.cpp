@@ -63,6 +63,14 @@ int main()
     expectDetect({45, 60, 64}, "Am");
     expectDetect({59, 62, 65, 69}, "Bm7b5");
     expectDetect({40, 47}, "E5");
+    // One pitch class: major chord. Two: power chord, a fourth is an inverted fifth.
+    expectDetect({60}, "C");
+    expectDetect({48, 60}, "C");
+    expectDetect({60, 67}, "C5");
+    expectDetect({48, 55, 60}, "C5");
+    expectDetect({55, 60}, "C5/G");
+    expectDetect({60, 64}, "C5");
+    expectDetect({60, 63}, "C5");
 
     check(mc::noteName(60) == "C4", "noteName 60");
     check(mc::parseNoteName("F#3") == 54, "parseNoteName F#3");

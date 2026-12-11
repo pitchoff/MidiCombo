@@ -21,7 +21,12 @@ CmMaj7 C6 Cm6 C7sus4 Cadd9 C9 Cmaj9 Cm9 C7#5 C7b9`, plus slash chords (`C/E`).
 
 **Live MIDI Chords**: connect a keyboard. The notes you play in the chord
 zone (by default below C4) are analysed, and the band follows the detected
-chord. The chord stays latched after you release the keys. MIDI thru can
+chord. A single key plays a major chord, two keys a power chord (root and
+fifth, no third). The lower key is the root, but a fourth counts as an
+inverted fifth: G+C gives C5/G. Three or more keys are detected as full
+chords. Keys pressed within 40 ms count as one chord, so the band doesn't
+jump between chords while you strike a chord. The chord stays latched after
+you release the keys. MIDI thru can
 forward your playing to channel 4 so you can hear yourself.
 
 ## Song files

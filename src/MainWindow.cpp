@@ -430,10 +430,10 @@ QWidget *MainWindow::buildLiveTab()
     connect(m_useSplit, &QCheckBox::toggled, m_split, &QWidget::setEnabled);
     form->addRow(tr("Chord zone:"), splitRow);
 
-    m_minNotes = new QSpinBox;
-    m_minNotes->setRange(2, 5);
-    m_minNotes->setValue(3);
-    form->addRow(tr("Minimum notes for a chord:"), m_minNotes);
+    m_detectTimer = new QTimer(this);
+    m_detectTimer->setSingleShot(true);
+    m_detectTimer->setInterval(40);
+    connect(m_detectTimer, &QTimer::timeout, this, [this] { detectChord(); });
 
     m_bassInversion = new QCheckBox(tr("Bass plays the lowest note of inversions (slash chords)"));
     form->addRow(QString(), m_bassInversion);
@@ -1172,8 +1172,13 @@ void MainWindow::onNoteOn(int, int note, int velocity)
         m_thruNotes.insert(note);
     }
     if (inZone) {
+        // Keys of a chord never arrive together: detect 40 ms after the first
+        // one, from everything pressed meanwhile.
         m_held.insert(note);
-        updateDetection();
+        m_recent.insert(note);
+        updateHeldLabel();
+        if (!m_detectTimer->isActive())
+            m_detectTimer->start();
     }
 }
 
@@ -1200,12 +1205,13 @@ void MainWindow::updateHeldLabel()
     m_heldLabel->setText(names.isEmpty() ? QStringLiteral("—") : names.join(QStringLiteral("  ")));
 }
 
-void MainWindow::updateDetection()
+// Keys released within the 40 ms (a short tap) still count.
+void MainWindow::detectChord()
 {
-    updateHeldLabel();
-    if (static_cast<int>(m_held.size()) < m_minNotes->value())
-        return;
-    auto chord = m_detector.detect(std::vector<int>(m_held.begin(), m_held.end()));
+    std::set<int> notes = m_held;
+    notes.insert(m_recent.begin(), m_recent.end());
+    m_recent.clear();
+    auto chord = m_detector.detect(std::vector<int>(notes.begin(), notes.end()));
     if (!chord)
         return;
     if (!m_bassInversion->isChecked())
@@ -1243,7 +1249,6 @@ void MainWindow::loadSettings()
 
     m_useSplit->setChecked(s.value("live/useSplit", true).toBool());
     m_split->setValue(s.value("live/split", 60).toInt());
-    m_minNotes->setValue(s.value("live/minNotes", 3).toInt());
     m_bassInversion->setChecked(s.value("live/bassInversion", false).toBool());
     m_autoStart->setChecked(s.value("live/autoStart", true).toBool());
     m_thruMode->setCurrentIndex(s.value("live/thruMode", 0).toInt());
@@ -1293,7 +1298,7 @@ void MainWindow::saveSettings()
 
     s.setValue("live/useSplit", m_useSplit->isChecked());
     s.setValue("live/split", m_split->value());
-    s.setValue("live/minNotes", m_minNotes->value());
+    s.remove("live/minNotes"); // setting of earlier versions
     s.setValue("live/bassInversion", m_bassInversion->isChecked());
     s.setValue("live/autoStart", m_autoStart->isChecked());
     s.setValue("live/thruMode", m_thruMode->currentIndex());

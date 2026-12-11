@@ -87,7 +87,7 @@ private:
     void onNoteOff(int channel, int note);
     void onControl(int channel, int controller, int value);
     bool inChordZone(int note) const;
-    void updateDetection();
+    void detectChord();
     void updateHeldLabel();
 
     void onPosition(int bar, int beat, int beatsPerBar);
@@ -141,7 +141,6 @@ private:
     // Live mode
     QCheckBox *m_useSplit = nullptr;
     NoteSpinBox *m_split = nullptr;
-    QSpinBox *m_minNotes = nullptr;
     QCheckBox *m_bassInversion = nullptr;
     QCheckBox *m_autoStart = nullptr;
     QComboBox *m_thruMode = nullptr;
@@ -149,6 +148,8 @@ private:
     QLabel *m_heldLabel = nullptr;
     QLabel *m_detectedLabel = nullptr;
     std::set<int> m_held;
+    std::set<int> m_recent;   // chord-zone notes pressed since the detect timer started
+    QTimer *m_detectTimer = nullptr; // collects keys pressed together into one chord
     std::set<int> m_thruNotes;
 
     // Band and connections
