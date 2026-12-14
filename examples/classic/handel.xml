@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Baroque styles after George Frideric Handel for MidiCombo. See
+     ../styles/country.xml and syntax.md for the pattern characters.
+     The guitar part plays trumpet or horn lines, and the floor tom
+     stands in for the timpani (GM has timpani only as program 47).
+     Harpsichord = program 6, organ 19, cello 42, strings 48,
+     trumpet 56, brass section 61. -->
+<midicombo-styles version="1">
+
+    <!-- Hornpipe in 3/2: three half-note beats with the hornpipe's
+         syncopation, quarter-half-quarter, in the strings. A trumpet
+         calls over it and the timpani mark the beats. "Echo" drops the
+         trumpet and the timpani, for the quiet answer. -->
+    <style name="Handel Hornpipe">
+        <meter beats="3" steps-per-beat="2" bars="2"/>
+        <tempo>84</tempo>
+        <crash drum="none"/>
+        <drums>
+            <row drum="floor-tom">X...x. | X...x.</row>
+        </drums>
+        <fill>
+            <row drum="floor-tom">x.xxX.</row>
+        </fill>
+        <bass program="42" velocity="88">R-5-R- | 3-5-A-</bass>
+        <comp program="48" velocity="74"> cC-cC- | C-.cC-</comp>
+        <guitar program="56" velocity="70" voicing="high">5.3.1. | 1-3-5-</guitar>
+        <pad program="19" enabled="false"/>
+
+        <variation name="Echo">
+            <drums>
+                <row drum="floor-tom">...... | ......</row>
+            </drums>
+            <fill>
+                <row drum="floor-tom">......</row>
+            </fill>
+            <guitar>...... | ......</guitar>
+        </variation>
+    </style>
+
+    <!-- Largo: a slow aria in 3/4. The cello holds the root and moves
+         to the fifth, the harpsichord sounds every beat softly and the
+         strings sustain on the pad. "Flowing" breaks the chords. -->
+    <style name="Handel Largo">
+        <meter beats="3" steps-per-beat="2" bars="1"/>
+        <tempo>50</tempo>
+        <crash drum="none"/>
+        <bass program="42" velocity="76">R--- 5-</bass>
+        <comp program="6" velocity="58"> c-c- c-</comp>
+        <pad program="48" enabled="true"/>
+
+        <variation name="Flowing">
+            <bass>R-3- 5-</bass>
+            <comp>1232 12</comp>
+        </variation>
+    </style>
+
+    <!-- French overture: a slow, majestic opening in dotted rhythms, the
+         short note leading into the next beat. Strings, trumpet and
+         timpani. "Allegro" is the fast fugal section that follows: even
+         eighths, played at a faster tempo. -->
+    <style name="Handel Overture">
+        <meter beats="4" steps-per-beat="4" bars="1"/>
+        <tempo>60</tempo>
+        <crash drum="none"/>
+        <drums>
+            <row drum="floor-tom">X... x... X... x.xx</row>
+        </drums>
+        <fill>
+            <row drum="floor-tom">x.xx x.xx xxxx X...</row>
+        </fill>
+        <bass program="42" velocity="88">R--8 R--8 5--3 R--A</bass>
+        <comp program="48" velocity="78"> C--c C--c C--c C--c</comp>
+        <guitar program="56" velocity="66" voicing="high">1--3 5--. 5--3 1--.</guitar>
+        <pad program="19" enabled="false"/>
+
+        <variation name="Allegro">
+            <drums>
+                <row drum="floor-tom">x... x... x... x...</row>
+            </drums>
+            <bass>R.5. 8.5. R.5. 3.A.</bass>
+            <comp>c.c. c.c. c.c. c.c.</comp>
+            <guitar>.... .... .... ....</guitar>
+        </variation>
+    </style>
+
+    <!-- Ceremonial march for an outdoor band: brass chords on every beat,
+         a trumpet fanfare, timpani and the cello on root and fifth.
+         "Fanfare" gives the brass short repeated chords. -->
+    <style name="Handel March">
+        <meter beats="4" steps-per-beat="2" bars="2"/>
+        <tempo>96</tempo>
+        <crash drum="none"/>
+        <drums>
+            <row drum="floor-tom">X... x... | X... xxxX</row>
+        </drums>
+        <fill>
+            <row drum="floor-tom">xxxx xxxX</row>
+        </fill>
+        <bass program="42" velocity="90">R-5- R-5- | R-5- 3-A-</bass>
+        <comp program="61" velocity="76"> C-c- C-c- | C-c- C---</comp>
+        <guitar program="56" velocity="72" voicing="high">1-3- 5-3- | 5--- 1---</guitar>
+        <pad program="48" enabled="false"/>
+
+        <variation name="Fanfare">
+            <comp>C.cc C.cc | C.cc C---</comp>
+            <guitar>1.11 3.33 | 5.53 1---</guitar>
+        </variation>
+    </style>
+
+</midicombo-styles>

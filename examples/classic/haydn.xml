@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Classical styles after Joseph Haydn for MidiCombo. See
+     ../styles/country.xml and syntax.md for the pattern characters.
+     Piano = program 0, violin 40, cello 42, pizzicato strings 45,
+     strings 48, French horn 60, flute 73. -->
+<midicombo-styles version="1">
+
+    <!-- Piano sonata: the left hand plays an Alberti bass (low, high,
+         middle, high) in sixteenths over a root held for half a bar.
+         "Murky Bass" breaks the bass into octaves, "Chords" strikes the
+         chords instead. -->
+    <style name="Haydn Sonata">
+        <meter beats="4" steps-per-beat="4" bars="1"/>
+        <tempo>116</tempo>
+        <crash drum="none"/>
+        <bass program="0" velocity="70">R--- ---- R--- ----</bass>
+        <comp program="0" velocity="60">1323 1323 1323 1323</comp>
+        <pad program="48" enabled="false"/>
+
+        <variation name="Murky Bass">
+            <bass>R8R8 R8R8 R8R8 R8R8</bass>
+        </variation>
+        <variation name="Chords">
+            <comp>C... c... C... c...</comp>
+        </variation>
+    </style>
+
+    <!-- Classical minuet in 3/4: the cello on the downbeat, the strings
+         answer on beats two and three, the horns hold. "Trio" is the
+         gentler middle section: broken chords and no horns. -->
+    <style name="Haydn Minuet">
+        <meter beats="3" steps-per-beat="2" bars="2"/>
+        <tempo>138</tempo>
+        <crash drum="none"/>
+        <bass program="42" velocity="84">R-.... | 5-....</bass>
+        <comp program="48" velocity="68"> ..c-c- | ..c-c-</comp>
+        <guitar program="60" velocity="58" voicing="high">1----- | 3-----</guitar>
+        <pad program="48" enabled="false"/>
+
+        <variation name="Trio">
+            <comp>132323 | 132323</comp>
+            <guitar>...... | ......</guitar>
+        </variation>
+    </style>
+
+    <!-- String quartet allegro: the cello and the inner voices drive in
+         repeated eighths while the first violin sings over them.
+         "Staccato" makes everything short and light. -->
+    <style name="Haydn Quartet">
+        <meter beats="4" steps-per-beat="2" bars="1"/>
+        <tempo>126</tempo>
+        <crash drum="none"/>
+        <bass program="42" velocity="80">RRRR 5555</bass>
+        <comp program="48" velocity="60"> cccc cccc</comp>
+        <guitar program="40" velocity="66" voicing="high">3--- 5---</guitar>
+        <pad program="48" enabled="false"/>
+
+        <variation name="Staccato">
+            <bass>R.5. R.5.</bass>
+            <comp>c.c. c.c.</comp>
+            <guitar>1.3. 5.3.</guitar>
+        </variation>
+    </style>
+
+    <!-- Andante in 2/4: pizzicato strings tiptoe on the beats and a flute
+         holds the melody notes. "Tutti" brings in the whole orchestra,
+         with the timpani (floor tom) on the downbeat. -->
+    <style name="Haydn Andante">
+        <meter beats="2" steps-per-beat="4" bars="1"/>
+        <tempo>76</tempo>
+        <crash drum="none"/>
+        <bass program="45" velocity="78">R... 5...</bass>
+        <comp program="45" velocity="62"> ..c. ..c.</comp>
+        <guitar program="73" velocity="60" voicing="high">5--- 3---</guitar>
+        <pad program="48" enabled="false"/>
+
+        <variation name="Tutti">
+            <drums>
+                <row drum="floor-tom">X... x...</row>
+            </drums>
+            <bass>R-5- R-5-</bass>
+            <comp>C-C- C-C-</comp>
+        </variation>
+    </style>
+
+</midicombo-styles>

@@ -61,8 +61,9 @@ add_executable(test_import tests/test_import.cpp)
 target_link_libraries(test_import PRIVATE midicombo_core)
 add_test(NAME import COMMAND test_import)
 
-add_executable(test_export tests/test_export.cpp src/BandEngine.cpp)
+add_executable(test_export tests/test_export.cpp src/BandEngine.cpp src/StyleFile.cpp)
 target_include_directories(test_export PRIVATE src)
+target_compile_definitions(test_export PRIVATE EXAMPLES_DIR="${CMAKE_SOURCE_DIR}/examples")
 target_link_libraries(test_export PRIVATE midicombo_core Qt6::Core Threads::Threads)
 add_test(NAME export COMMAND test_export)
 
@@ -78,6 +79,7 @@ add_test(NAME styles COMMAND test_styles)
 
 install(TARGETS midicombo midicombo-import RUNTIME DESTINATION bin)
 install(DIRECTORY examples/styles/ DESTINATION share/midicombo/styles)
+install(DIRECTORY examples/classic/ DESTINATION share/midicombo/classic)
 install(FILES icons/midicombo.desktop DESTINATION share/applications)
 install(FILES icons/midicombo.svg DESTINATION share/icons/hicolor/scalable/apps)
 foreach(size 16 24 32 48 64 128 256)

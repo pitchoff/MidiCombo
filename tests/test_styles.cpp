@@ -51,17 +51,21 @@ int main()
     std::vector<mc::Style> styles;
 
     // Every example file loads and every style in it is valid.
-    const QDir examples(QStringLiteral(EXAMPLES_DIR "/styles"));
-    const QStringList files = examples.entryList({QStringLiteral("*.xml")}, QDir::Files);
-    check(files.size() >= 4, "example style files found in " EXAMPLES_DIR);
     std::set<std::string> names;
-    for (const QString &f : files) {
-        const bool ok = readStyleFile(examples.filePath(f), styles, error);
-        check(ok, f.toStdString() + ": " + error.toStdString());
-        for (const auto &s : styles) {
-            std::string invalid;
-            check(mc::validateStyle(s, invalid), invalid);
-            check(names.insert(s.name).second, "duplicate example style " + s.name);
+    for (const char *sub : {"/styles", "/classic"}) {
+        const QDir examples(QStringLiteral(EXAMPLES_DIR) + QLatin1String(sub));
+        const QStringList files = examples.entryList({QStringLiteral("*.xml")}, QDir::Files);
+        check(files.size() >= 3, std::string("example style files found in " EXAMPLES_DIR) + sub);
+        for (const QString &f : files) {
+            const bool ok = readStyleFile(examples.filePath(f), styles, error);
+            check(ok, f.toStdString() + ": " + error.toStdString());
+            for (const auto &s : styles) {
+                std::string invalid;
+                check(mc::validateStyle(s, invalid), invalid);
+                check(names.insert(s.name).second, "duplicate example style " + s.name);
+                for (const auto &b : mc::builtinStyles())
+                    check(b.name != s.name, "example style hides the built-in " + s.name);
+            }
         }
     }
     check(names.count("6/8 Folk") && names.count("Samba") && names.count("Disco"), "expected example styles");
@@ -69,6 +73,10 @@ int main()
     check(names.count("Two-Feel Swing") && names.count("Mambo") && names.count("Samba Jazz")
               && names.count("Jazz Funk") && names.count("Soul Jazz"),
           "jazz example styles");
+    for (const char *name : {"Bach Prelude", "Bach Chorale", "Bach Bourrée", "Bach Air", "Handel Hornpipe",
+                             "Handel Largo", "Handel Overture", "Handel March", "Haydn Sonata", "Haydn Minuet",
+                             "Haydn Quartet", "Haydn Andante"})
+        check(names.count(name), std::string("classic example style ") + name);
 
     // Values are read correctly.
     QTemporaryDir dir;

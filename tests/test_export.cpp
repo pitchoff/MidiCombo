@@ -2,6 +2,9 @@
 #include "MidiFile.h"
 #include "Progression.h"
 #include "Style.h"
+#include "StyleFile.h"
+
+#include <QDir>
 
 #include <cmath>
 #include <cstdlib>
@@ -20,9 +23,24 @@ void check(bool ok, const std::string &what)
     }
 }
 
+std::vector<mc::Style> allStyles()
+{
+    std::vector<mc::Style> styles = mc::builtinStyles();
+    const QDir classic(QStringLiteral(EXAMPLES_DIR "/classic"));
+    for (const QString &f : classic.entryList({QStringLiteral("*.xml")}, QDir::Files)) {
+        std::vector<mc::Style> loaded;
+        QString error;
+        if (!readStyleFile(classic.filePath(f), loaded, error))
+            std::cerr << "cannot read " << f.toStdString() << ": " << error.toStdString() << "\n";
+        styles.insert(styles.end(), loaded.begin(), loaded.end());
+    }
+    return styles;
+}
+
 const mc::Style &styleNamed(const std::string &name)
 {
-    for (const auto &s : mc::builtinStyles())
+    static const std::vector<mc::Style> styles = allStyles();
+    for (const auto &s : styles)
         if (s.name == name)
             return s;
     std::cerr << "no style " << name << "\n";
@@ -129,6 +147,20 @@ int main()
             const std::string var = s.variations.front().name;
             const Rendered r = render("Pop Rock", "| C | C | [" + var + "] | C | C |", 1, 1);
             check(!r.data.notes.empty(), "variation song renders");
+        }
+    }
+
+    {
+        // Every classic example style plays bass and comp in each of its patterns.
+        for (const char *name : {"Bach Prelude", "Bach Chorale", "Bach Bourrée", "Bach Air", "Handel Hornpipe",
+                                 "Handel Largo", "Handel Overture", "Handel March", "Haydn Sonata", "Haydn Minuet",
+                                 "Haydn Quartet", "Haydn Andante"}) {
+            std::string text = "| C | Am | F | G7 |";
+            for (const auto &v : styleNamed(name).variations)
+                text += "\n[" + v.name + "] | C | Am | F | G7 |";
+            const Rendered r = render(name, text, 1, 1, true);
+            const auto chs = channelsWithNotes(r.data);
+            check(chs.count(1) && chs.count(0), std::string(name) + ": bass and comp play");
         }
     }
 

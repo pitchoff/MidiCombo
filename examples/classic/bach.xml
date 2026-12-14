@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Baroque styles after Johann Sebastian Bach for MidiCombo. See
+     ../styles/country.xml and syntax.md for the pattern characters.
+     The built-in styles add Minuet, Sarabande, Gigue and Canon.
+     Harpsichord = program 6, church organ 19, cello 42, strings 48,
+     choir 52, nylon guitar 24 (for the lute). -->
+<midicombo-styles version="1">
+
+    <!-- Prelude: the harpsichord breaks every chord in even sixteenths,
+         the bass holds the root for the whole bar. One chord per bar
+         sounds best. "Sweep" runs up and down over three octaves,
+         "Pedal" moves the bass to the fifth halfway through the bar. -->
+    <style name="Bach Prelude">
+        <meter beats="4" steps-per-beat="4" bars="1"/>
+        <tempo>66</tempo>
+        <crash drum="none"/>
+        <bass program="42" velocity="72">R--- ---- ---- ----</bass>
+        <comp program="6" velocity="66">1234 5345 1234 5345</comp>
+        <pad program="48" enabled="false"/>
+
+        <variation name="Sweep">
+            <comp>1234 5678 9876 5432</comp>
+        </variation>
+        <variation name="Pedal">
+            <bass>R--- ---- 5--- ----</bass>
+        </variation>
+    </style>
+
+    <!-- Chorale: four-part harmony on the organ, one chord per beat, with
+         a choir on the pad and the organ pedal in the bass. "Fermata"
+         holds every chord for the whole bar, "Running" gives the bass
+         eighths as in a continuo part. -->
+    <style name="Bach Chorale">
+        <meter beats="4" steps-per-beat="2" bars="1"/>
+        <tempo>72</tempo>
+        <crash drum="none"/>
+        <bass program="19" velocity="76">R-3- 5-3-</bass>
+        <comp program="19" velocity="64">C-c- C-c-</comp>
+        <pad program="52" enabled="true"/>
+
+        <variation name="Fermata">
+            <bass>R--- ----</bass>
+            <comp>C--- ----</comp>
+        </variation>
+        <variation name="Running">
+            <bass>R358 853A</bass>
+        </variation>
+    </style>
+
+    <!-- Bourrée: a lively dance in cut time. The cello walks in quarters,
+         the harpsichord strikes short chords and the lute picks the
+         chord tones. "Lute Solo" leaves the lute alone with the bass. -->
+    <style name="Bach Bourrée">
+        <meter beats="4" steps-per-beat="2" bars="2"/>
+        <tempo>132</tempo>
+        <crash drum="none"/>
+        <bass program="42" velocity="86">R-5- R-5- | 3-8- 5-A-</bass>
+        <comp program="6" velocity="68"> C-.c C-.c | C-.c C-c-</comp>
+        <guitar program="24" velocity="54" voicing="high">1.3. 5.3. | 1.3. 5.3.</guitar>
+        <pad program="48" enabled="false"/>
+
+        <variation name="Lute Solo">
+            <comp>.... .... | .... ....</comp>
+            <guitar>1234 5432 | 1234 5432</guitar>
+        </variation>
+    </style>
+
+    <!-- Air: a slow, singing movement for strings. The bass walks in
+         eighths with octave leaps, the harpsichord plays soft half notes
+         and the strings hold the harmony on the pad. "Plain" leaves out
+         the leaps. -->
+    <style name="Bach Air">
+        <meter beats="4" steps-per-beat="2" bars="1"/>
+        <tempo>56</tempo>
+        <crash drum="none"/>
+        <bass program="42" velocity="74">R8R8 5838</bass>
+        <comp program="6" velocity="58"> c--- c---</comp>
+        <pad program="48" enabled="true"/>
+
+        <variation name="Plain">
+            <bass>R-R- 5-3-</bass>
+        </variation>
+    </style>
+
+</midicombo-styles>

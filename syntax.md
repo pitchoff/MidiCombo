@@ -578,6 +578,12 @@ Example style files in `examples/styles/` (installed to
 `disco.xml`, `glam-and-sleaze.xml`, `grunge.xml`, `hard-rock.xml`,
 `heavy-metal.xml`, `jamaican.xml`, `jazz.xml`, `symphonic-rock.xml`.
 
+Classical example styles in `examples/classic/` (installed to
+`/usr/share/midicombo/classic/`): `bach.xml` (Bach Prelude, Bach Chorale,
+Bach Bourrée, Bach Air), `handel.xml` (Handel Hornpipe, Handel Largo,
+Handel Overture, Handel March), `haydn.xml` (Haydn Sonata, Haydn Minuet,
+Haydn Quartet, Haydn Andante).
+
 ### 5.5 MIDI channels
 
 | Channel | Part |
@@ -600,6 +606,7 @@ The package, like `cmake --install` with the prefix `/usr`, installs:
 | `/usr/bin/midicombo` | the program |
 | `/usr/bin/midicombo-import` | makes a style file and a song file from a MIDI file, see [section 6](#6-midi-import) |
 | `/usr/share/midicombo/styles/` | the example style files. **File ▸ Load Styles…** starts here until another folder has been used. |
+| `/usr/share/midicombo/classic/` | the classical example styles after Bach, Handel and Haydn |
 | `/usr/share/doc/midicombo/` | `README.md` and this document, `syntax.md` |
 | `/usr/share/applications/midicombo.desktop` | the application menu entry |
 | `/usr/share/icons/hicolor/*/apps/midicombo.*` | the icon, 16–256 px and SVG |

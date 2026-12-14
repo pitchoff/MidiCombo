@@ -234,6 +234,18 @@ the Jamaican styles Mento, Ska, Rocksteady and Rockers, and the jazz styles
 Two-Feel Swing, Mambo, Samba Jazz, Jazz Funk and Soul Jazz (installed to
 `share/midicombo/styles`).
 
+`examples/classic/` holds classical styles for harpsichord, organ, strings,
+piano and winds, one file per composer (installed to
+`share/midicombo/classic`):
+
+- `bach.xml`: Bach Prelude, Bach Chorale, Bach Bourrée, Bach Air
+- `handel.xml`: Handel Hornpipe (3/2), Handel Largo, Handel Overture, Handel March
+- `haydn.xml`: Haydn Sonata (Alberti bass), Haydn Minuet, Haydn Quartet, Haydn Andante (2/4)
+
+In these styles the guitar part plays a trumpet, horn, violin or flute
+line, and the floor tom stands in for the timpani. The baroque Minuet,
+Sarabande, Gigue and Canon stay built in.
+
 ```xml
 <midicombo-styles version="1">
     <style name="Country Two-Step">
