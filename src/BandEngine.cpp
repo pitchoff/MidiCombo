@@ -1,7 +1,5 @@
 #include "BandEngine.h"
 
-#include "MidiEngine.h"
-
 #include <algorithm>
 #include <cctype>
 #include <chrono>
@@ -129,9 +127,9 @@ int BandEngine::channel(Part part)
     }
 }
 
-BandEngine::BandEngine(MidiEngine *midi, QObject *parent)
+BandEngine::BandEngine(mc::MidiSink *out, QObject *parent)
     : QObject(parent)
-    , m_midi(midi)
+    , m_out(out)
     , m_style(std::make_shared<mc::Style>(mc::builtinStyles().front()))
     , m_progression(std::make_shared<mc::Progression>())
 {
@@ -192,7 +190,24 @@ void BandEngine::setVariationPlan(mc::VariationMode mode, int fixed, int everyBa
     m_variationFromProgression = followProgression;
 }
 
-void BandEngine::run(bool countIn)
+void BandEngine::copySettingsFrom(BandEngine &other)
+{
+    {
+        std::lock_guard<std::mutex> lock(other.m_mutex);
+        m_style = other.m_style;
+        m_progression = other.m_progression;
+    }
+    m_tempo = other.m_tempo.load();
+    m_swing = other.m_swing.load();
+    for (int i = 0; i < PartCount; ++i)
+        m_enabled[i] = other.m_enabled[i].load();
+    m_variationMode = other.m_variationMode.load();
+    m_variationFixed = other.m_variationFixed.load();
+    m_variationEvery = other.m_variationEvery.load();
+    m_variationFromProgression = other.m_variationFromProgression.load();
+}
+
+void BandEngine::resetBandState(bool countIn)
 {
     m_tActive.clear();
     m_tAbsTick = 0;
@@ -205,54 +220,144 @@ void BandEngine::run(bool countIn)
     m_tVariation = 0;
     m_tVariationName.clear();
     m_tCountedIn = countIn;
+    m_tStyle.reset();
+    m_tProgression.reset();
+}
 
-    auto beatStart = steady_clock::now() + milliseconds(50);
+void BandEngine::run(bool countIn)
+{
+    resetBandState(countIn);
+    m_tBeatStart = steady_clock::now() + milliseconds(50);
     int bar = countIn ? -1 : 0;
-
-    while (m_running) {
-        const auto previousStyle = m_tStyle;
-        {
-            // Style and progression changes take effect at bar boundaries.
-            std::lock_guard<std::mutex> lock(m_mutex);
-            m_tStyle = m_style;
-            m_tProgression = m_progression;
-        }
-        if (m_tStyle != previousStyle && m_tChord.isValid()) {
-            voiceComp(); // the new style may voice chords differently
-            voiceGuitar();
-        }
-        if (bar >= 0)
-            updateVariation(bar);
-        const int beats = m_tStyle->beatsPerBar;
-        for (int beat = 0; beat < beats && m_running; ++beat) {
-            const double beatSeconds = 60.0 / std::clamp(m_tempo.load(), 20, 400);
-            const double swing = m_swing.load();
-            for (int t = 0; t < TicksPerBeat && m_running; ++t) {
-                const double offset = beatSeconds * swingWarp(t, swing, m_tStyle->swingUnit);
-                m_tTickTime = beatStart + duration_cast<steady_clock::duration>(duration<double>(offset));
-                waitUntil(m_tTickTime);
-                if (!m_running)
-                    break;
-                if (t == 0)
-                    emit positionChanged(bar, beat, beats);
-                if (bar < 0)
-                    countInTick(beat, t);
-                else
-                    processTick(bar, beat, t);
-                ++m_tAbsTick;
-            }
-            beatStart += duration_cast<steady_clock::duration>(duration<double>(beatSeconds));
-        }
-        ++bar;
-    }
+    while (m_running)
+        playBar(bar++);
 
     m_tPending.clear();
     for (const auto &n : m_tActive)
-        m_midi->noteOff(channel(n.part), n.note);
+        m_out->noteOff(channel(n.part), n.note);
     m_tActive.clear();
-    m_midi->allNotesOff();
+    m_out->allNotesOff();
     emit chordChanged(QString());
     emit variationChanged(QString());
+}
+
+void BandEngine::playBar(int bar)
+{
+    const auto previousStyle = m_tStyle;
+    {
+        // Style and progression changes take effect at bar boundaries.
+        std::lock_guard<std::mutex> lock(m_mutex);
+        m_tStyle = m_style;
+        m_tProgression = m_progression;
+    }
+    if (previousStyle && m_tStyle != previousStyle && m_tChord.isValid()) {
+        voiceComp(); // the new style may voice chords differently
+        voiceGuitar();
+    }
+    if (bar >= 0)
+        updateVariation(bar);
+    const int beats = m_tStyle->beatsPerBar;
+    for (int beat = 0; beat < beats && m_running; ++beat) {
+        const double beatSeconds = 60.0 / std::clamp(m_tempo.load(), 20, 400);
+        const double swing = m_swing.load();
+        for (int t = 0; t < TicksPerBeat && m_running; ++t) {
+            const double offset = beatSeconds * swingWarp(t, swing, m_tStyle->swingUnit);
+            m_tTickTime = m_tBeatStart + duration_cast<steady_clock::duration>(duration<double>(offset));
+            waitUntil(m_tTickTime);
+            if (!m_running)
+                break;
+            if (t == 0 && !m_recorder)
+                emit positionChanged(bar, beat, beats);
+            if (bar < 0)
+                countInTick(beat, t);
+            else
+                processTick(bar, beat, t);
+            ++m_tAbsTick;
+        }
+        m_tBeatStart += duration_cast<steady_clock::duration>(duration<double>(beatSeconds));
+    }
+}
+
+// Rendering runs on a clock of its own that starts at the epoch.
+long BandEngine::fileTick(steady_clock::time_point time) const
+{
+    const double beats = duration<double>(time.time_since_epoch()).count() * std::clamp(m_tempo.load(), 20, 400) / 60.0;
+    return std::lround(beats * FileTicksPerBeat);
+}
+
+mc::MidiSong BandEngine::render(int repeats, unsigned seed, const PartSetup (&parts)[PartCount], const std::string &title)
+{
+    mc::MidiRecorder recorder;
+    mc::MidiSink *const liveOut = m_out;
+    const ChordMode liveMode = m_mode;
+    m_out = &recorder;
+    m_recorder = &recorder;
+    m_mode = ChordMode::Progression;
+    m_rng.seed(seed);
+    m_running = true;
+
+    resetBandState(false);
+    m_tBeatStart = steady_clock::time_point{};
+    int bars = 0;
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        bars = std::max(1, repeats) * (m_progression ? m_progression->size() : 0);
+    }
+    for (int bar = 0; bar < bars; ++bar)
+        playBar(bar);
+    long endTick = fileTick(m_tBeatStart);
+
+    // The pad stops with the band; the other notes ring out, for a bar at most.
+    stopPart(Pad);
+    if (m_tStyle) {
+        const double beatSeconds = 60.0 / std::clamp(m_tempo.load(), 20, 400);
+        const int ticks = m_tStyle->beatsPerBar * TicksPerBeat;
+        for (int t = 0; t < ticks && (!m_tActive.empty() || !m_tPending.empty()); ++t) {
+            m_tTickTime = m_tBeatStart + duration_cast<steady_clock::duration>(duration<double>(beatSeconds * t / TicksPerBeat));
+            waitUntil(m_tTickTime);
+            releaseDue();
+            endTick = std::max(endTick, recorder.tick);
+            ++m_tAbsTick;
+        }
+        m_tTickTime = m_tBeatStart + duration_cast<steady_clock::duration>(duration<double>(beatSeconds * ticks / TicksPerBeat));
+        if (!m_tActive.empty() || !m_tPending.empty()) {
+            recorder.tick = fileTick(m_tTickTime);
+            endTick = std::max(endTick, recorder.tick);
+        }
+        m_tPending.clear();
+        for (const auto &n : m_tActive)
+            m_out->noteOff(channel(n.part), n.note);
+        m_tActive.clear();
+    }
+
+    m_running = false;
+    m_recorder = nullptr;
+    m_out = liveOut;
+    m_mode = liveMode;
+
+    mc::MidiSong song;
+    song.ticksPerQuarter = FileTicksPerBeat;
+    song.quarterBpm = std::clamp(m_tempo.load(), 20, 400);
+    song.meterNumerator = m_tStyle ? m_tStyle->beatsPerBar : 4;
+    song.meterDenominator = 4;
+    song.title = title;
+    song.endTick = endTick;
+    static const char *const names[PartCount] = {"Drums", "Bass", "Piano", "Pad", "Guitar"};
+    for (int i = 0; i < PartCount; ++i) {
+        if (!m_enabled[i])
+            continue;
+        const int ch = channel(static_cast<Part>(i));
+        mc::MidiTrack track;
+        track.name = names[i];
+        track.events.push_back({0, 0xc0 | ch, std::clamp(parts[i].program, 0, 127), -1});
+        track.events.push_back({0, 0xb0 | ch, 7, std::clamp(parts[i].volume, 0, 127)});
+        track.events.push_back({0, 0xb0 | ch, 91, 40}); // a little reverb, as in live playback
+        for (const mc::MidiEvent &e : recorder.events)
+            if ((e.status & 0x0f) == ch)
+                track.events.push_back(e);
+        song.tracks.push_back(std::move(track));
+    }
+    return song;
 }
 
 // The variation a progression marker asks for in this bar, matched by name
@@ -298,7 +403,8 @@ void BandEngine::updateVariation(int bar)
     const std::string name = m_tVariation == 0 ? "Main" : s.variations[m_tVariation - 1].name;
     if (name != m_tVariationName) {
         m_tVariationName = name;
-        emit variationChanged(QString::fromStdString(name));
+        if (!m_recorder)
+            emit variationChanged(QString::fromStdString(name));
     }
 }
 
@@ -312,10 +418,16 @@ void BandEngine::waitUntil(steady_clock::time_point time)
             break;
         const PendingNote n = *next;
         m_tPending.erase(next);
-        std::this_thread::sleep_until(n.time);
+        if (m_recorder)
+            m_recorder->tick = fileTick(n.time);
+        else
+            std::this_thread::sleep_until(n.time);
         playNote(Guitar, n.note, n.velocity, n.offTick);
     }
-    std::this_thread::sleep_until(time);
+    if (m_recorder)
+        m_recorder->tick = fileTick(time);
+    else
+        std::this_thread::sleep_until(time);
 }
 
 void BandEngine::countInTick(int beat, int tick)
@@ -361,7 +473,8 @@ void BandEngine::processTick(int bar, int beat, int tick)
             voiceGuitar();
             m_tPadVoicing = voiceChord(chord, m_tPadVoicing, 55, 81);
         }
-        emit chordChanged(QString::fromStdString(chord.name()));
+        if (!m_recorder)
+            emit chordChanged(QString::fromStdString(chord.name()));
     }
 
     bool hit[PartCount] = {};
@@ -625,12 +738,12 @@ void BandEngine::playNote(Part part, int note, int velocity, long long offTick)
     const int ch = channel(part);
     for (auto it = m_tActive.begin(); it != m_tActive.end(); ++it) {
         if (it->part == part && it->note == note) {
-            m_midi->noteOff(ch, note);
+            m_out->noteOff(ch, note);
             m_tActive.erase(it);
             break;
         }
     }
-    m_midi->noteOn(ch, note, std::clamp(velocity, 1, 127));
+    m_out->noteOn(ch, note, std::clamp(velocity, 1, 127));
     m_tActive.push_back({part, note, offTick});
 }
 
@@ -641,7 +754,7 @@ void BandEngine::stopPart(Part part)
     auto it = m_tActive.begin();
     while (it != m_tActive.end()) {
         if (it->part == part) {
-            m_midi->noteOff(channel(part), it->note);
+            m_out->noteOff(channel(part), it->note);
             it = m_tActive.erase(it);
         } else {
             ++it;
@@ -659,7 +772,7 @@ void BandEngine::releaseDue()
     auto it = m_tActive.begin();
     while (it != m_tActive.end()) {
         if (it->offTick <= m_tAbsTick) {
-            m_midi->noteOff(channel(it->part), it->note);
+            m_out->noteOff(channel(it->part), it->note);
             it = m_tActive.erase(it);
         } else {
             ++it;

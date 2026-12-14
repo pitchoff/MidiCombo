@@ -268,4 +268,119 @@ bool readMidiFile(const std::string &path, MidiFileData &out, std::string &error
     return parseMidiFile(bytes, out, error);
 }
 
+namespace {
+
+void putBE(std::vector<unsigned char> &out, unsigned long value, int count)
+{
+    for (int i = count - 1; i >= 0; --i)
+        out.push_back(static_cast<unsigned char>((value >> (8 * i)) & 0xff));
+}
+
+void putVarLen(std::vector<unsigned char> &out, unsigned long value)
+{
+    unsigned char bytes[4];
+    int n = 0;
+    do {
+        bytes[n++] = value & 0x7f;
+        value >>= 7;
+    } while (value && n < 4);
+    while (n > 1)
+        out.push_back(bytes[--n] | 0x80);
+    out.push_back(bytes[0]);
+}
+
+class TrackWriter {
+public:
+    void meta(long tick, int type, const std::vector<unsigned char> &data)
+    {
+        delta(tick);
+        m_data.push_back(0xff);
+        m_data.push_back(static_cast<unsigned char>(type));
+        putVarLen(m_data, data.size());
+        m_data.insert(m_data.end(), data.begin(), data.end());
+        m_status = 0; // running status ends at meta events
+    }
+    void text(long tick, int type, const std::string &s) { meta(tick, type, {s.begin(), s.end()}); }
+    void event(const MidiEvent &e)
+    {
+        delta(e.tick);
+        if (e.status != m_status)
+            m_data.push_back(static_cast<unsigned char>(e.status));
+        m_status = e.status;
+        m_data.push_back(static_cast<unsigned char>(e.data1 & 0x7f));
+        if (e.data2 >= 0)
+            m_data.push_back(static_cast<unsigned char>(e.data2 & 0x7f));
+    }
+    void finish(long endTick, std::vector<unsigned char> &out)
+    {
+        meta(std::max(endTick, m_tick), 0x2f, {});
+        out.insert(out.end(), {'M', 'T', 'r', 'k'});
+        putBE(out, m_data.size(), 4);
+        out.insert(out.end(), m_data.begin(), m_data.end());
+    }
+
+private:
+    void delta(long tick)
+    {
+        tick = std::max(tick, m_tick);
+        putVarLen(m_data, static_cast<unsigned long>(tick - m_tick));
+        m_tick = tick;
+    }
+
+    std::vector<unsigned char> m_data;
+    long m_tick = 0;
+    int m_status = 0;
+};
+
+} // namespace
+
+std::vector<unsigned char> encodeMidiFile(const MidiSong &song)
+{
+    std::vector<unsigned char> out = {'M', 'T', 'h', 'd'};
+    putBE(out, 6, 4);
+    putBE(out, 1, 2);
+    putBE(out, song.tracks.size() + 1, 2);
+    putBE(out, static_cast<unsigned long>(song.ticksPerQuarter), 2);
+
+    TrackWriter conductor;
+    if (!song.title.empty())
+        conductor.text(0, 0x03, song.title);
+    const unsigned long tempo = static_cast<unsigned long>(60000000.0 / std::max(1.0, song.quarterBpm) + 0.5);
+    conductor.meta(0, 0x51, {static_cast<unsigned char>(tempo >> 16), static_cast<unsigned char>(tempo >> 8),
+                             static_cast<unsigned char>(tempo)});
+    int log2 = 0;
+    while ((1 << log2) < song.meterDenominator)
+        ++log2;
+    conductor.meta(0, 0x58, {static_cast<unsigned char>(song.meterNumerator), static_cast<unsigned char>(log2), 24, 8});
+    conductor.finish(song.endTick, out);
+
+    for (const MidiTrack &track : song.tracks) {
+        std::vector<MidiEvent> events = track.events;
+        std::stable_sort(events.begin(), events.end(), [](const MidiEvent &a, const MidiEvent &b) { return a.tick < b.tick; });
+        TrackWriter w;
+        if (!track.name.empty())
+            w.text(0, 0x03, track.name);
+        for (const MidiEvent &e : events)
+            w.event(e);
+        w.finish(song.endTick, out);
+    }
+    return out;
+}
+
+bool writeMidiFile(const std::string &path, const MidiSong &song, std::string &error)
+{
+    const std::vector<unsigned char> bytes = encodeMidiFile(song);
+    std::ofstream file(path, std::ios::binary | std::ios::trunc);
+    if (!file) {
+        error = "Cannot open " + path + " for writing";
+        return false;
+    }
+    file.write(reinterpret_cast<const char *>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+    if (!file) {
+        error = "Cannot write " + path;
+        return false;
+    }
+    return true;
+}
+
 } // namespace mc

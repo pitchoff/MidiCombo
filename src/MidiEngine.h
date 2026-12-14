@@ -1,5 +1,7 @@
 #pragma once
 
+#include "MidiSink.h"
+
 #include <QList>
 #include <QObject>
 #include <QString>
@@ -22,7 +24,7 @@ struct MidiPort {
 // ALSA sequencer client with one output port ("Band Out") and one input
 // port ("Chord In"). Output calls are thread safe so the band thread and
 // the GUI thread (MIDI thru) can share the client.
-class MidiEngine : public QObject {
+class MidiEngine : public QObject, public mc::MidiSink {
     Q_OBJECT
 public:
     explicit MidiEngine(QObject *parent = nullptr);
@@ -31,11 +33,11 @@ public:
     bool open(const QString &clientName);
     QString lastError() const { return m_error; }
 
-    void noteOn(int channel, int note, int velocity);
-    void noteOff(int channel, int note);
-    void controlChange(int channel, int controller, int value);
-    void programChange(int channel, int program);
-    void allNotesOff();
+    void noteOn(int channel, int note, int velocity) override;
+    void noteOff(int channel, int note) override;
+    void controlChange(int channel, int controller, int value) override;
+    void programChange(int channel, int program) override;
+    void allNotesOff() override;
 
     QList<MidiPort> outputDestinations() const;
     QList<MidiPort> inputSources() const;

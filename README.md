@@ -64,6 +64,19 @@ song's swing and band settings. Preset files of earlier versions
 (`<midicombo-presets>`) are still read. `program` is the GM
 program number counted from 0 (for drums, the drum kit number).
 
+## MIDI export
+
+**File ▸ Export MIDI File…** (Ctrl+Shift+E) writes the band as it plays the
+chord progression to a Standard MIDI File (format 1, 480 ticks per quarter).
+It uses the current style, tempo, swing, transpose, variations and band
+settings, including instruments and volumes. Every enabled part gets its own
+track on the channel it uses live, so the drums stay on channel 10. Ask for
+the progression to be played once or several times. The file starts without
+a count-in, and the last notes ring out for up to a bar. Humanized
+velocities and random variations come from a seed based on the song name,
+so exporting a song twice gives the same file. The meter is written as
+beats per bar over 4, so 6/8 styles appear as 2/4 with triplets.
+
 ## Styles
 
 Pop Rock, Ballad, Swing Jazz, Bossa Nova, Funk, Waltz (3/4), Reggae,
@@ -359,10 +372,11 @@ MIDI channels: 1 piano/comp, 2 bass, 3 pad, 4 MIDI thru, 5 guitar, 10 drums.
 | `Chord`, `ChordDetector` | chord model, parsing, detection from held notes |
 | `Progression` | progression text format, variation markers and built-in songs |
 | `Style` | band style patterns |
-| `BandEngine` | real-time sequencer thread (12 ticks per beat, swing, voice leading) |
+| `BandEngine` | real-time sequencer thread (12 ticks per beat, swing, voice leading), offline rendering for MIDI export |
+| `MidiSink` | output interface of the band: ALSA or a recorder for MIDI export |
 | `MidiEngine` | ALSA sequencer client, ports and connections |
 | `MainWindow`, `Widgets` | Qt user interface |
 | `StyleEditor` | style editor window: drum grid, step tracks, test and apply |
 | `StyleFile`, `SongFile` | reading and writing the XML style and song files |
-| `MidiFile`, `MidiImport`, `ImportTool` | Standard MIDI File reader, analysis into a style and song, `midicombo-import` |
+| `MidiFile`, `MidiImport`, `ImportTool` | Standard MIDI File reader and writer, analysis into a style and song, `midicombo-import` |
 | `icons/` | application icon (SVG source, rendered PNGs) and desktop entry |

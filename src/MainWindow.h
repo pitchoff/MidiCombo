@@ -60,6 +60,7 @@ private:
     int addSong(const SongData &song);
     void openSongFile();
     void saveSongFile();
+    void exportMidiFile();
     void openStyleFile();
     int loadStyleFile(const QString &path, bool interactive, QString *firstName = nullptr);
     void addStyle(const mc::Style &style);
@@ -93,6 +94,7 @@ private:
     void onPosition(int bar, int beat, int beatsPerBar);
     void onBandChord(const QString &name);
 
+    int partProgram(BandEngine::Part part) const; // the tested style's instrument while testing
     void sendPart(BandEngine::Part part);
     void sendMixer();
 

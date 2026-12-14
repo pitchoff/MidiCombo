@@ -18,6 +18,7 @@
 #include <QFormLayout>
 #include <QGridLayout>
 #include <QGroupBox>
+#include <QInputDialog>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMenuBar>
@@ -83,6 +84,9 @@ the list and the first one is applied. A song with the same name as one loaded b
 replaces it. Preset files of earlier versions open as well.</li>
 <li><b>Save…</b> (File ▸ Save Song As…, Ctrl+S) stores the current settings as a song. The
 file name becomes the song name.</li>
+<li><b>File ▸ Export MIDI File…</b> (Ctrl+Shift+E) writes the band, drums included, as it
+plays the progression to a MIDI file, one track per part. The same song always exports
+the same way.</li>
 <li>While a song is selected, choosing another style in the toolbar only changes the
 patterns: the song's swing and instruments stay. With <i>— choose a song —</i> selected,
 a style brings its own defaults.</li>
@@ -273,6 +277,8 @@ void MainWindow::buildUi()
     QMenu *fileMenu = menuBar()->addMenu(tr("&File"));
     fileMenu->addAction(tr("&Open Songs…"), QKeySequence::Open, this, &MainWindow::openSongFile);
     fileMenu->addAction(tr("&Save Song As…"), QKeySequence::Save, this, &MainWindow::saveSongFile);
+    fileMenu->addAction(tr("&Export MIDI File…"), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_E), this,
+                        &MainWindow::exportMidiFile);
     fileMenu->addSeparator();
     fileMenu->addAction(tr("Load St&yles…"), QKeySequence(Qt::CTRL | Qt::Key_L), this, &MainWindow::openStyleFile);
     fileMenu->addAction(tr("&Forget Loaded Styles"), this, &MainWindow::forgetLoadedStyles);
@@ -1028,6 +1034,63 @@ void MainWindow::saveSongFile()
     statusBar()->showMessage(tr("Saved song to %1").arg(QFileInfo(path).fileName()), 4000);
 }
 
+// Renders the band as it plays the progression now into a MIDI file. The
+// seed comes from the song name, so a song always exports the same way.
+void MainWindow::exportMidiFile()
+{
+    if (currentMode() != ChordMode::Progression) {
+        QMessageBox::information(this, tr("Export MIDI File"),
+                                 tr("MIDI export plays the chord progression. Switch to the Chord Progression tab first."));
+        return;
+    }
+    if (!applyProgression() || m_progression.empty()) {
+        QMessageBox::warning(this, tr("Export MIDI File"), tr("Fix the chord progression first."));
+        return;
+    }
+    if (!m_engine->isRunning())
+        sendStyle(); // a running band already plays the current settings
+
+    QSettings settings;
+    bool ok = false;
+    const int repeats = QInputDialog::getInt(this, tr("Export MIDI File"), tr("Play the progression how many times?"),
+                                             settings.value("exportRepeats", 1).toInt(), 1, 99, 1, &ok);
+    if (!ok)
+        return;
+    settings.setValue("exportRepeats", repeats);
+
+    const int songIdx = m_songCombo->currentData().isValid() ? m_songCombo->currentData().toInt() : -1;
+    const QString name = songIdx >= 0 ? m_songs[songIdx].name : tr("My Song");
+    QFileDialog dialog(this, tr("Export MIDI File"), settings.value("midiExportDir", songDir(settings)).toString(),
+                       tr("MIDI files (*.mid *.midi)"));
+    dialog.setAcceptMode(QFileDialog::AcceptSave);
+    dialog.setDefaultSuffix(QStringLiteral("mid"));
+    dialog.selectFile(name + QStringLiteral(".mid"));
+    if (dialog.exec() != QDialog::Accepted || dialog.selectedFiles().isEmpty())
+        return;
+    const QString path = dialog.selectedFiles().first();
+    settings.setValue("midiExportDir", QFileInfo(path).absolutePath());
+
+    BandEngine::PartSetup parts[BandEngine::PartCount];
+    for (int i = 0; i < BandEngine::PartCount; ++i) {
+        parts[i].program = partProgram(static_cast<BandEngine::Part>(i));
+        parts[i].volume = m_parts[i].volume->value();
+    }
+    const QByteArray utf8 = name.toUtf8();
+    unsigned seed = 2166136261u; // FNV-1a of the song name
+    for (char c : utf8)
+        seed = (seed ^ static_cast<unsigned char>(c)) * 16777619u;
+
+    BandEngine renderer(nullptr);
+    renderer.copySettingsFrom(*m_engine);
+    const mc::MidiSong song = renderer.render(repeats, seed, parts, utf8.toStdString());
+    std::string error;
+    if (!mc::writeMidiFile(QFile::encodeName(path).toStdString(), song, error)) {
+        QMessageBox::warning(this, tr("Export MIDI File"), tr("Could not write %1:\n%2").arg(path, QString::fromStdString(error)));
+        return;
+    }
+    statusBar()->showMessage(tr("Exported %1").arg(QFileInfo(path).fileName()), 4000);
+}
+
 bool MainWindow::applyProgression()
 {
     m_applyTimer->stop();
@@ -1129,20 +1192,24 @@ void MainWindow::onInputChosen(int index)
     }
 }
 
+int MainWindow::partProgram(BandEngine::Part part) const
+{
+    if (m_testing && part == BandEngine::Piano)
+        return m_testStyle.pianoProgram;
+    if (m_testing && part == BandEngine::Bass)
+        return m_testStyle.bassProgram;
+    if (m_testing && part == BandEngine::Pad)
+        return m_testStyle.padProgram;
+    if (m_testing && part == BandEngine::Guitar)
+        return m_testStyle.guitarProgram;
+    return m_parts[part].program->currentData().toInt();
+}
+
 void MainWindow::sendPart(BandEngine::Part part)
 {
     const int ch = BandEngine::channel(part);
     const PartControls &pc = m_parts[part];
-    int program = pc.program->currentData().toInt();
-    if (m_testing && part == BandEngine::Piano)
-        program = m_testStyle.pianoProgram;
-    else if (m_testing && part == BandEngine::Bass)
-        program = m_testStyle.bassProgram;
-    else if (m_testing && part == BandEngine::Pad)
-        program = m_testStyle.padProgram;
-    else if (m_testing && part == BandEngine::Guitar)
-        program = m_testStyle.guitarProgram;
-    m_midi->programChange(ch, program);
+    m_midi->programChange(ch, partProgram(part));
     m_midi->controlChange(ch, 7, pc.volume->value());
     m_midi->controlChange(ch, 91, 40); // a little reverb
 }

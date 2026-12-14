@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Chord.h"
+#include "MidiFile.h"
+#include "MidiSink.h"
 #include "Progression.h"
 #include "Style.h"
 
@@ -15,8 +17,6 @@
 #include <thread>
 #include <vector>
 
-class MidiEngine;
-
 enum class ChordMode { Progression, Live };
 
 // The band sequencer. It runs on its own thread with a resolution of
@@ -30,7 +30,7 @@ public:
     static constexpr int ThruChannel = 3;
     static int channel(Part part);
 
-    explicit BandEngine(MidiEngine *midi, QObject *parent = nullptr);
+    explicit BandEngine(mc::MidiSink *out, QObject *parent = nullptr);
     ~BandEngine() override;
 
     void start(bool countIn);
@@ -48,6 +48,18 @@ public:
     // Bars with a variation marker in the progression play that variation
     // instead, unless `followProgression` is false.
     void setVariationPlan(mc::VariationMode mode, int fixed, int everyBars, bool followProgression = true);
+    // Style, progression, tempo, swing, enabled parts and variation plan.
+    void copySettingsFrom(BandEngine &other);
+
+    struct PartSetup {
+        int program = 0;
+        int volume = 100;
+    };
+    // Plays the progression `repeats` times without waiting and returns it
+    // as a MIDI file, one track per enabled part. The band must not be
+    // running; signals are not emitted. The same seed gives the same file.
+    mc::MidiSong render(int repeats, unsigned seed, const PartSetup (&parts)[PartCount], const std::string &title);
+    static constexpr int FileTicksPerBeat = 480;
 
 signals:
     // Emitted from the band thread; connect with queued connections.
@@ -70,6 +82,9 @@ private:
     };
 
     void run(bool countIn);
+    void resetBandState(bool countIn);
+    void playBar(int bar);
+    long fileTick(std::chrono::steady_clock::time_point time) const;
     void countInTick(int beat, int tick);
     void processTick(int bar, int beat, int tick);
     mc::Chord chordAt(int bar, int barTick);
@@ -95,7 +110,8 @@ private:
     void releaseDue();
     int humanize(int velocity);
 
-    MidiEngine *m_midi;
+    mc::MidiSink *m_out;
+    mc::MidiRecorder *m_recorder = nullptr; // set while rendering
     std::thread m_thread;
     std::atomic<bool> m_running{false};
     std::atomic<int> m_tempo{120};
@@ -123,6 +139,7 @@ private:
     std::vector<int> m_tGuitarVoicing;
     std::vector<PendingNote> m_tPending; // guitar strings still to sound
     std::chrono::steady_clock::time_point m_tTickTime;
+    std::chrono::steady_clock::time_point m_tBeatStart; // start of the current beat
     int m_tLastBass = -1;
     int m_tVariation = 0;
     std::string m_tVariationName;

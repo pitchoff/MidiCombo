@@ -32,6 +32,35 @@ struct MidiFileData {
     MidiFileData();
 };
 
+// A channel message for writing: status byte with the channel, one or two
+// data bytes (data2 < 0 = none).
+struct MidiEvent {
+    long tick = 0;
+    int status = 0;
+    int data1 = 0;
+    int data2 = -1;
+};
+
+struct MidiTrack {
+    std::string name;
+    std::vector<MidiEvent> events; // events at the same tick keep their order
+};
+
+// A format 1 file to write: track 0 gets title, tempo and meter, then one
+// track per entry of `tracks`.
+struct MidiSong {
+    int ticksPerQuarter = 480;
+    double quarterBpm = 120.0;
+    int meterNumerator = 4;
+    int meterDenominator = 4; // a power of two
+    std::string title;
+    long endTick = 0; // the tracks end here, or at their last event if later
+    std::vector<MidiTrack> tracks;
+};
+
+std::vector<unsigned char> encodeMidiFile(const MidiSong &song);
+bool writeMidiFile(const std::string &path, const MidiSong &song, std::string &error);
+
 bool parseMidiFile(const std::vector<unsigned char> &bytes, MidiFileData &out, std::string &error);
 bool readMidiFile(const std::string &path, MidiFileData &out, std::string &error);
 
